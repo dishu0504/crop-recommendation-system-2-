@@ -1,7 +1,20 @@
 """Frontend: streamlit run app.py"""
+import pandas as pd
 import streamlit as st
-import backend
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
 
+@st.cache_resource
+def load_models():
+    df = pd.read_csv("crop_data.csv")   # your file name
+    X = df.drop(columns="label")        # your target column
+    y = df["label"]
+    return {
+        "KNN": make_pipeline(StandardScaler(), KNeighborsClassifier()).fit(X, y),
+        "Decision Tree": DecisionTreeClassifier(random_state=42).fit(X, y),
+    }, list(X.columns)
 
 @st.cache_resource
 def load():
